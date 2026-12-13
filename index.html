@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<meta name="description" content="A3L Cargo Tracking — prototype simulasi untuk pembelajaran.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<title>A3L Cargo Tracking — Prototype Simulasi v2</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--bg:#f3f6f9;--ink:#172536;--muted:#64758a;--line:#dce4ec;--green:#147d55;--red:#b44242}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#10243a,#1c527d);color:white;padding:20px max(14px,calc((100% - 1200px)/2))}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#d8e5f0;font-size:12px}
+.wrap{max-width:1200px;margin:auto;padding:14px}
+.warning{background:#fff7e6;border:1px solid #efd59d;color:#6d4c0c;border-radius:10px;padding:11px;margin-bottom:12px;font-size:12px}
+nav{display:flex;gap:6px;overflow:auto;position:sticky;top:0;z-index:5;background:var(--bg);padding:3px 0 12px}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;color:var(--ink);font-weight:650}
+nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8fc7f0;outline-offset:2px}.btn{cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}
+section{display:none}section.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:0 0 9px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin:0 0 4px}
+input,select,textarea{width:100%;border:1px solid #ccd7e2;border-radius:8px;padding:9px;font:inherit;color:var(--ink);background:#fff;min-width:0}
+.field{margin-bottom:9px}.btn{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:white;font-weight:700}.btn.alt{background:#e8eff5;color:var(--navy)}.btn.dark{background:var(--navy)}.btn.red{background:#faeaea;color:var(--red)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.kpi{background:#f0f5f9;border:1px solid #e1eaf1;border-radius:9px;padding:11px}.kpi small{display:block;color:var(--muted);font-size:10px}.kpi b{display:block;font-size:18px;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:12px}.tag{display:inline-block;background:#e9f2f8;color:#195983;padding:3px 8px;border-radius:30px;font-size:10px;font-weight:700}
+.result{background:#eff7f2;border:1px solid #cce6d8;border-radius:10px;padding:12px;margin-top:10px}.result b{color:var(--green);font-size:21px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:10px;color:var(--muted);text-transform:uppercase}
+.timeline{border-left:2px solid #d6e0e9;margin:10px 0 10px 8px;padding-left:14px}.event{position:relative;padding:0 0 13px}.event:before{content:"";position:absolute;left:-20px;top:5px;width:9px;height:9px;border-radius:50%;background:#a9b7c5}.event.done:before{background:var(--green)}.event.current:before{background:var(--blue)}
+.quote{border:1px solid var(--line);padding:17px;border-radius:9px;background:#fff}.quote h2{color:var(--navy)}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+@media(max-width:700px){.grid,.grid3{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.wrap{padding:10px}.card{padding:12px}}
+@media(max-width:420px){.grid,.grid3{grid-template-columns:1fr}}
+@media print{header,nav,.warning,.no-print{display:none!important}body{background:#fff}section{display:none!important}#quotation{display:block!important}.card{border:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<header><h1>A3L Cargo Tracking</h1><p>Integrated Cargo Management Prototype · Versi 2.0 · Data simulasi fiktif</p></header>
+<div class="wrap">
+<div class="card no-print" id="installCard" style="display:none;padding:10px 12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>Pasang A3L Cargo Tracking</b><div class="muted">Tambahkan aplikasi simulasi ini ke layar utama HP.</div></div><button class="btn" id="installBtn" type="button">Install aplikasi</button></div></div>
+<div class="warning"><b>PERHATIAN:</b> Ini prototype demonstrasi, bukan sistem resmi atau operasional A3L. Semua data contoh fiktif. Tidak terhubung ke Bea Cukai, pelayaran, GPS, WhatsApp, atau sistem perusahaan. Data disimpan lokal di browser perangkat ini. Jangan masukkan data customer, tarif, dokumen, atau informasi perusahaan yang sebenarnya.</div>
+<nav id="nav">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="tracking">Tracking Resi</button><button data-tab="admin">Admin Shipment</button><button data-tab="crm">CRM Customer</button><button data-tab="cbm">Kalkulator CBM</button><button data-tab="cost">Biaya Import</button><button data-tab="quotation">Quotation</button><button data-tab="reports">Laporan</button>
+</nav>
+
+<section id="dashboard" class="active">
+<div class="card"><h2>Dashboard Ringkasan</h2><div class="kpis" id="dashKpis"></div></div>
+<div class="card"><h2>Daftar Shipment Terbaru</h2><div class="tablewrap" id="dashTable"></div></div>
+<div class="card"><h3>Alur kerja prototype</h3><p class="muted">Input shipment → update status oleh admin → customer mencari nomor resi → marketing memantau perkembangan → laporan.</p></div>
+<div class="card"><h3>Panduan penggunaan singkat</h3>
+<div class="grid">
+<div><b>1. Buat data pengiriman</b><p class="muted">Buka Admin Shipment, isi nomor resi DEMO, customer, rute, barang, jumlah, berat, ETA, dan status awal. Tekan Simpan.</p></div>
+<div><b>2. Perbarui perjalanan</b><p class="muted">Pilih nomor resi pada form Admin Shipment, ubah status dan catatan, lalu simpan. Riwayat status akan bertambah.</p></div>
+<div><b>3. Simulasikan customer</b><p class="muted">Buka Tracking Resi dan masukkan nomor resi yang sama. Detail dan timeline pengiriman akan ditampilkan.</p></div>
+<div><b>4. Latihan biaya dan penawaran</b><p class="muted">Gunakan Kalkulator CBM, Biaya Import, lalu buka Quotation untuk melihat ringkasan harga indikatif.</p></div>
+</div>
+<hr><p class="muted"><b>Contoh resi untuk dicoba:</b> A3L-2026-001, A3L-2026-002, A3L-2026-003, A3L-2026-004.</p>
+<p class="muted"><b>Catatan penyimpanan:</b> Data tersimpan pada browser/perangkat yang digunakan. Jika cache atau data situs dihapus, data lokal dapat hilang. Gunakan Unduh Backup JSON secara berkala. File backup jangan dibagikan jika kelak berisi data sungguhan.</p>
+</div>
+</section>
+
+<section id="tracking">
+<div class="card"><h2>Pelacakan Pengiriman</h2><div class="field"><label>Nomor resi</label><input id="trackInput" placeholder="Contoh: A3L-2026-001"></div><button class="btn" id="trackBtn">Cari pengiriman</button><div id="trackResult"></div></div>
+</section>
+
+<section id="admin">
+<div class="card"><h2>Tambah / Edit Shipment</h2><p class="muted">Gunakan data fiktif untuk latihan. Pilih resi yang ada untuk mengedit.</p>
+<div class="field"><label>Pilih shipment untuk diedit (opsional)</label><select id="editShipment"><option value="">Buat shipment baru</option></select></div>
+<div class="grid">
+<div class="field"><label>Nomor resi</label><input id="aResi" placeholder="A3L-DEMO-005"></div>
+<div class="field"><label>Nama customer</label><input id="aCustomer" placeholder="PT Contoh Nusantara"></div>
+<div class="field"><label>Asal</label><input id="aOrigin" placeholder="Shanghai, China"></div>
+<div class="field"><label>Tujuan</label><input id="aDest" placeholder="Tanjung Priok, Jakarta"></div>
+<div class="field"><label>Jenis barang</label><input id="aGoods" placeholder="Mesin industri"></div>
+<div class="field"><label>Jumlah koli</label><input id="aQty" placeholder="2 unit"></div>
+<div class="field"><label>Berat</label><input id="aWeight" placeholder="3.000 kg"></div>
+<div class="field"><label>ETA</label><input id="aEta" type="date"></div>
+<div class="field"><label>Status</label><select id="aStatus"></select></div>
+</div>
+<div class="field"><label>Catatan status</label><textarea id="aNote" rows="2" placeholder="Catatan simulasi untuk customer"></textarea></div>
+<div class="actions"><button class="btn" id="saveShipment">Simpan shipment</button><button class="btn alt" id="clearShipment">Kosongkan form</button><button class="btn red" id="deleteShipment">Hapus shipment terpilih</button></div>
+</div>
+<div class="card"><h2>Semua Shipment</h2><div id="adminTable" class="tablewrap"></div></div>
+</section>
+
+<section id="crm">
+<div class="card"><h2>Database Customer / CRM</h2><div class="grid">
+<div class="field"><label>Perusahaan</label><input id="cCompany" placeholder="PT Demo Nusantara"></div>
+<div class="field"><label>PIC (fiktif)</label><input id="cPic" placeholder="Andi (simulasi)"></div>
+<div class="field"><label>Jenis barang</label><input id="cGoods" placeholder="Mesin industri"></div>
+<div class="field"><label>Asal barang</label><input id="cOrigin" placeholder="Shanghai"></div>
+<div class="field"><label>Tahapan</label><select id="cStage"><option>Lead Baru</option><option>Sudah Dihubungi</option><option>Inquiry</option><option>Quotation</option><option>Negotiation</option><option>Customer Aktif</option><option>Tidak Lanjut</option></select></div>
+<div class="field"><label>Tanggal follow-up</label><input id="cFollow" type="date"></div>
+</div><div class="field"><label>Catatan</label><textarea id="cNote" rows="2"></textarea></div><button class="btn" id="addCrm">Tambah prospek</button></div>
+<div class="card"><h2>Daftar Prospek</h2><div class="field"><label>Cari perusahaan</label><input id="crmSearch" placeholder="Ketik nama perusahaan"></div><div id="crmTable" class="tablewrap"></div></div>
+</section>
+
+<section id="cbm">
+<div class="card"><h2>Kalkulator CBM & Berat</h2><p class="muted">Dimensi per koli dalam centimeter. Berat per koli dalam kilogram.</p>
+<div class="grid">
+<div class="field"><label>Panjang (cm)</label><input id="len" type="number" value="100"></div><div class="field"><label>Lebar (cm)</label><input id="wid" type="number" value="80"></div><div class="field"><label>Tinggi (cm)</label><input id="hei" type="number" value="60"></div><div class="field"><label>Jumlah koli</label><input id="pieces" type="number" value="5"></div><div class="field"><label>Berat per koli (kg)</label><input id="kgEach" type="number" value="100"></div><div class="field"><label>Tarif simulasi per W/M (Rp)</label><input id="wmRate" type="number" value="1250000"></div>
+</div><div class="result" id="cbmResult"></div><p class="muted">W/M sederhana = nilai terbesar antara total CBM dan total berat dalam ton. Tarif aktual dapat memiliki minimum charge, pembulatan, dan biaya lain.</p></div>
+<div class="card"><h2>Perbandingan LCL vs FCL (simulasi)</h2><div class="grid"><div class="field"><label>Volume barang (CBM)</label><input id="compareCbm" type="number" value="12"></div><div class="field"><label>Biaya LCL per CBM (Rp)</label><input id="lclRate" type="number" value="1500000"></div><div class="field"><label>Biaya tetap LCL (Rp)</label><input id="lclFixed" type="number" value="2500000"></div><div class="field"><label>Biaya FCL kontainer (Rp)</label><input id="fclCost" type="number" value="28000000"></div></div><div id="compareResult" class="result"></div><p class="muted">Perbandingan ini hanya ilustrasi. Keputusan LCL/FCL harus memasukkan seluruh biaya origin, destination, handling, trucking, demurrage/detention, jenis kontainer, dan kebutuhan barang.</p></div>
+</section>
+
+<section id="cost">
+<div class="card"><h2>Kalkulator Biaya Import</h2><p class="muted">Masukkan nominal simulasi dalam rupiah. Bea masuk/pajak harus dihitung terpisah oleh pihak kompeten berdasarkan klasifikasi dan ketentuan berlaku.</p>
+<div class="grid" id="costFields">
+<div class="field"><label>Ocean Freight</label><input id="ocean" type="number" value="13600000"></div><div class="field"><label>Origin Charges</label><input id="originCost" type="number" value="2000000"></div><div class="field"><label>Destination Charges</label><input id="destCost" type="number" value="4800000"></div><div class="field"><label>Customs Clearance</label><input id="clearance" type="number" value="2000000"></div><div class="field"><label>Trucking</label><input id="trucking" type="number" value="1500000"></div><div class="field"><label>Biaya lainnya</label><input id="otherCost" type="number" value="0"></div><div class="field"><label>Bea masuk dan pajak (input hasil terverifikasi)</label><input id="taxCost" type="number" value="0"></div><div class="field"><label>Margin target (%)</label><input id="margin" type="number" value="15"></div></div>
+<div id="costResult" class="result"></div><p class="muted">Kalkulator menjumlahkan angka yang dimasukkan; bukan mesin penghitung pajak kepabeanan. Hindari biaya ganda dan pastikan kurs serta masa berlaku tarif diverifikasi.</p></div>
+</section>
+
+<section id="quotation">
+<div class="card no-print"><h2>Generator Quotation Simulasi</h2><div class="grid"><div class="field"><label>Nama customer</label><input id="qCustomer" value="PT Sumber Makmur"></div><div class="field"><label>Nomor quotation</label><input id="qNumber" value="A3L-QTN-DEMO-001"></div><div class="field"><label>Rute</label><input id="qRoute" value="Shanghai, China — Tanjung Priok, Jakarta"></div><div class="field"><label>Berlaku sampai</label><input id="qValid" type="date"></div></div><button class="btn" id="makeQuote">Perbarui quotation dari kalkulator biaya</button></div>
+<div class="card"><div class="quote" id="quotePaper"><h2>A3L — QUOTATION (SIMULASI)</h2><p class="muted">Dokumen demonstrasi · bukan penawaran resmi perusahaan</p><hr><p><b>No.:</b> <span id="qOutNum">A3L-QTN-DEMO-001</span><br><b>Kepada:</b> <span id="qOutCustomer">PT Sumber Makmur</span><br><b>Rute:</b> <span id="qOutRoute">Shanghai, China — Tanjung Priok, Jakarta</span><br><b>Berlaku sampai:</b> <span id="qOutValid">Belum ditentukan</span></p><div id="qOutItems"></div><hr><p class="total" id="qOutTotal">Rp0</p><p class="muted">Catatan: angka dan ketentuan hanya contoh latihan. Penawaran aktual wajib diperiksa dan disetujui pihak berwenang, dengan cakupan layanan, pengecualian, pajak, kurs, dan masa berlaku yang jelas.</p></div><div class="actions no-print"><button class="btn" onclick="window.print()">Cetak / Simpan PDF</button><button class="btn alt" id="copyQuote">Salin ringkasan</button></div></div>
+</section>
+
+<section id="reports">
+<div class="card"><h2>Laporan Operasional Simulasi</h2><div id="reportKpis" class="kpis"></div><hr><h3>Rekap status shipment</h3><div id="statusReport"></div></div>
+<div class="card"><h2>Ekspor Data Simulasi</h2><p class="muted">Unduh salinan data yang tersimpan di browser ini sebagai file JSON untuk cadangan. File ini bukan database online.</p><button class="btn" id="exportData">Unduh backup JSON</button><div class="field" style="margin-top:12px"><label>Impor backup JSON</label><input type="file" id="importFile" accept=".json,application/json"></div><button class="btn alt" id="resetAll">Reset seluruh data ke contoh awal</button></div>
+</section>
+</div>
+<footer style="max-width:1200px;margin:0 auto;padding:0 14px 24px;color:#64758a;font-size:11px">A3L Cargo Tracking Prototype v2.0 · Untuk pembelajaran dan simulasi lokal · Bukan sistem resmi perusahaan.</footer>
+<script>
+const STATUSES=["Booking Diterima","Barang Diberangkatkan","Dalam Perjalanan","Tiba di Pelabuhan Tujuan","Customs Clearance","Barang Keluar Pelabuhan","Dalam Pengiriman","Delivered"];
+const demo=[
+{resi:"A3L-2026-001",customer:"PT Sumber Makmur",origin:"Shanghai, China",dest:"Tanjung Priok, Jakarta",goods:"Elektronik",qty:"50 koli",weight:"2.500 kg",eta:"2026-12-20",status:"Customs Clearance",note:"Dokumen sedang dalam pemeriksaan simulasi.",history:[["Booking Diterima","2026-12-10"],["Barang Diberangkatkan","2026-12-12"],["Tiba di Pelabuhan Tujuan","2026-12-18"],["Customs Clearance","2026-12-19"]]},
+{resi:"A3L-2026-002",customer:"PT Mitra Elektronik",origin:"Ningbo, China",dest:"Tanjung Priok, Jakarta",goods:"Komponen elektronik",qty:"30 koli",weight:"1.200 kg",eta:"2026-12-23",status:"Dalam Perjalanan",note:"Pengiriman menuju pelabuhan tujuan (simulasi).",history:[["Booking Diterima","2026-12-14"],["Barang Diberangkatkan","2026-12-16"]]},
+{resi:"A3L-2026-003",customer:"PT Berkah Jaya",origin:"Guangzhou, China",dest:"Tanjung Priok, Jakarta",goods:"Peralatan rumah tangga",qty:"20 koli",weight:"800 kg",eta:"2026-12-12",status:"Delivered",note:"Barang telah diterima di tujuan (simulasi).",history:STATUSES.map((s,i)=>[s,["2026-12-05","2026-12-07","2026-12-10","2026-12-11","2026-12-11","2026-12-12","2026-12-12"][i]])},
+{resi:"A3L-2026-004",customer:"PT Sumber Makmur",origin:"Shanghai, China",dest:"Tanjung Priok, Jakarta",goods:"Aksesori elektronik",qty:"15 koli",weight:"600 kg",eta:"2026-12-27",status:"Booking Diterima",note:"Menunggu jadwal keberangkatan (simulasi).",history:[["Booking Diterima","2026-12-13"]]}
+];
+const demoCrm=[
+{company:"PT Sumber Makmur",pic:"Andi (simulasi)",goods:"Elektronik",origin:"Shanghai",stage:"Quotation",follow:"2026-12-15",note:"Meminta penawaran import 50 koli."},
+{company:"PT Mitra Elektronik",pic:"Budi (simulasi)",goods:"Komponen elektronik",origin:"Ningbo",stage:"Inquiry",follow:"2026-12-16",note:"Menanyakan biaya pengiriman."},
+{company:"PT Berkah Jaya",pic:"Citra (simulasi)",goods:"Peralatan rumah tangga",origin:"Guangzhou",stage:"Customer Aktif",follow:"2026-12-18",note:"Pelanggan simulasi."}
+];
+let shipments,crm;
+function load(){try{shipments=JSON.parse(localStorage.getItem("a3l_shipments"))||demo.map(x=>({...x,history:x.history.map(y=>[...y])}));crm=JSON.parse(localStorage.getItem("a3l_crm"))||demoCrm.map(x=>({...x}));}catch(e){shipments=demo.map(x=>({...x}));crm=demoCrm.map(x=>({...x}));}}
+function save(){try{localStorage.setItem("a3l_shipments",JSON.stringify(shipments));localStorage.setItem("a3l_crm",JSON.stringify(crm));return true;}catch(e){alert("Browser tidak dapat menyimpan data lokal. Coba izinkan penyimpanan situs atau unduh backup data.");return false;}}
+const $=id=>document.getElementById(id);
+const num=id=>Math.max(0,Number($(id)?.value)||0);
+const money=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const dateFmt=s=>s?new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"Belum ditentukan";
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function tab(id){document.querySelectorAll("section").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="dashboard")renderDashboard();if(id==="admin")renderAdmin();if(id==="crm")renderCrm();if(id==="reports")renderReports();if(id==="quotation")makeQuote();}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
+function renderDashboard(){let active=shipments.filter(s=>s.status!=="Delivered").length;let delivered=shipments.length-active;$("dashKpis").innerHTML=[["Total shipment",shipments.length],["Dalam proses",active],["Delivered",delivered],["Prospek CRM",crm.length]].map(x=>`<div class="kpi"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");$("dashTable").innerHTML=tableShip(shipments.slice(-8).reverse());}
+function tableShip(arr){if(!arr.length)return'<div class="muted">Belum ada data.</div>';return `<table><thead><tr><th>Resi</th><th>Customer</th><th>Rute</th><th>Status</th><th>ETA</th></tr></thead><tbody>${arr.map(s=>`<tr><td><b>${escapeHtml(s.resi)}</b></td><td>${escapeHtml(s.customer)}</td><td>${escapeHtml(s.origin)} → ${escapeHtml(s.dest)}</td><td><span class="tag">${escapeHtml(s.status)}</span></td><td>${dateFmt(s.eta)}</td></tr>`).join("")}</tbody></table>`}
+function track(){let q=$("trackInput").value.trim().toLowerCase(),s=shipments.find(x=>x.resi.toLowerCase()===q);if(!s){$("trackResult").innerHTML='<p style="color:#b44242">Nomor resi tidak ditemukan. Periksa kembali nomor yang dimasukkan.</p>';return}
+let idx=STATUSES.indexOf(s.status);let hist=s.history||[];$("trackResult").innerHTML=`<hr><div class="grid"><div><label>Nomor resi</label><b>${escapeHtml(s.resi)}</b></div><div><label>Status</label><span class="tag">${escapeHtml(s.status)}</span></div><div><label>Customer</label><b>${escapeHtml(s.customer)}</b></div><div><label>ETA</label><b>${dateFmt(s.eta)}</b></div><div><label>Asal</label><b>${escapeHtml(s.origin)}</b></div><div><label>Tujuan</label><b>${escapeHtml(s.dest)}</b></div><div><label>Barang</label><b>${escapeHtml(s.goods)}</b></div><div><label>Jumlah / berat</label><b>${escapeHtml(s.qty)} / ${escapeHtml(s.weight)}</b></div></div><div class="result"><b>Informasi terakhir</b><div>${escapeHtml(s.note||"Belum ada catatan.")}</div></div><h3 style="margin-top:15px">Riwayat perjalanan</h3><div class="timeline">${STATUSES.map((st,i)=>{let h=hist.find(x=>x[0]===st);return `<div class="event ${h?"done":i===idx?"current":""}"><b>${st}</b><div class="muted">${h?dateFmt(h[1]):"Belum dilakukan"}</div></div>`}).join("")}</div>`;}
+$("trackBtn").onclick=track;$("trackInput").addEventListener("keydown",e=>{if(e.key==="Enter")track();});
+function fillAdminSelect(){ $("aStatus").innerHTML=STATUSES.map(s=>`<option>${s}</option>`).join("");$("editShipment").innerHTML='<option value="">Buat shipment baru</option>'+shipments.map(s=>`<option value="${escapeHtml(s.resi)}">${escapeHtml(s.resi)}</option>`).join("");}
+function clearAdmin(){["aResi","aCustomer","aOrigin","aDest","aGoods","aQty","aWeight","aEta","aNote"].forEach(id=>$(id).value="");$("aStatus").value=STATUSES[0];$("editShipment").value="";}
+function renderAdmin(){fillAdminSelect();$("adminTable").innerHTML=tableShip(shipments);}
+$("editShipment").onchange=()=>{let s=shipments.find(x=>x.resi===$("editShipment").value);if(!s){clearAdmin();return} $("aResi").value=s.resi;$("aCustomer").value=s.customer;$("aOrigin").value=s.origin;$("aDest").value=s.dest;$("aGoods").value=s.goods;$("aQty").value=s.qty;$("aWeight").value=s.weight;$("aEta").value=s.eta;$("aStatus").value=s.status;$("aNote").value=s.note||"";};
+$("clearShipment").onclick=clearAdmin;
+$("saveShipment").onclick=()=>{let resi=$("aResi").value.trim();if(!resi||!$("aCustomer").value.trim()){alert("Nomor resi dan customer wajib diisi.");return}let old=shipments.find(x=>x.resi===($("editShipment").value||resi));if(shipments.some(x=>x.resi.toLowerCase()===resi.toLowerCase()&&x!==old)){alert("Nomor resi sudah digunakan oleh shipment lain.");return}let obj={resi,customer:$("aCustomer").value.trim(),origin:$("aOrigin").value.trim(),dest:$("aDest").value.trim(),goods:$("aGoods").value.trim(),qty:$("aQty").value.trim(),weight:$("aWeight").value.trim(),eta:$("aEta").value,status:$("aStatus").value,note:$("aNote").value.trim(),history:old?[...old.history]:[]};if(old){let i=shipments.indexOf(old);if(old.status!==obj.status)obj.history.push([obj.status,new Date().toISOString().slice(0,10)]);shipments[i]=obj;}else{if(shipments.some(x=>x.resi===resi)){alert("Nomor resi sudah digunakan.");return}obj.history=[[obj.status,new Date().toISOString().slice(0,10)]];shipments.push(obj)}save();clearAdmin();renderAdmin();renderDashboard();alert("Data shipment tersimpan di browser ini.");};
+$("deleteShipment").onclick=()=>{let id=$("editShipment").value;if(!id){alert("Pilih shipment yang akan dihapus.");return}if(confirm("Hapus data simulasi "+id+"?")){shipments=shipments.filter(x=>x.resi!==id);save();clearAdmin();renderAdmin();renderDashboard();}};
+function renderCrm(){let q=($("crmSearch").value||"").toLowerCase();let rows=crm.filter(c=>c.company.toLowerCase().includes(q));$("crmTable").innerHTML=rows.length?`<table><thead><tr><th>Perusahaan / PIC</th><th>Barang / asal</th><th>Tahap</th><th>Follow-up</th><th></th></tr></thead><tbody>${rows.map((c,i)=>`<tr><td><b>${escapeHtml(c.company)}</b><br>${escapeHtml(c.pic)}</td><td>${escapeHtml(c.goods)}<br>${escapeHtml(c.origin)}</td><td>${escapeHtml(c.stage)}</td><td>${dateFmt(c.follow)}</td><td><button class="btn red" data-delcrm="${crm.indexOf(c)}">Hapus</button></td></tr>`).join("")}</tbody></table>`:'<p class="muted">Tidak ada prospek.</p>';document.querySelectorAll("[data-delcrm]").forEach(b=>b.onclick=()=>{crm.splice(Number(b.dataset.delcrm),1);save();renderCrm();renderDashboard()});}
+$("crmSearch").oninput=renderCrm;
+$("addCrm").onclick=()=>{let company=$("cCompany").value.trim();if(!company){alert("Nama perusahaan wajib diisi.");return}crm.push({company,pic:$("cPic").value.trim(),goods:$("cGoods").value.trim(),origin:$("cOrigin").value.trim(),stage:$("cStage").value,follow:$("cFollow").value,note:$("cNote").value.trim()});save();["cCompany","cPic","cGoods","cOrigin","cFollow","cNote"].forEach(id=>$(id).value="");renderCrm();renderDashboard();};
+function calcCbm(){let one=num("len")*num("wid")*num("hei")/1e6,p=num("pieces"),cbm=one*p,kg=num("kgEach")*p,ton=kg/1000,wm=Math.max(cbm,ton),freight=wm*num("wmRate");$("cbmResult").innerHTML=`<div class="grid"><div><label>CBM per koli</label><b>${one.toFixed(3)}</b></div><div><label>Total CBM</label><b>${cbm.toFixed(3)}</b></div><div><label>Total berat</label><b>${kg.toLocaleString("id-ID")} kg</b></div><div><label>W/M</label><b>${wm.toFixed(3)}</b></div></div><hr><label>Estimasi freight LCL sederhana</label><b>${money(freight)}</b>`;}
+["len","wid","hei","pieces","kgEach","wmRate"].forEach(id=>$(id).oninput=calcCbm);
+function compare(){let c=num("compareCbm"),l=num("lclFixed")+c*num("lclRate"),f=num("fclCost"),best=l<=f?"LCL":"FCL";$("compareResult").innerHTML=`<div class="grid"><div><label>Estimasi LCL</label><b>${money(l)}</b></div><div><label>Estimasi FCL</label><b>${money(f)}</b></div></div><hr><b>Lebih rendah pada input ini: ${best}</b><div class="muted">Selisih ${money(Math.abs(l-f))}. Belum termasuk komponen yang tidak dimasukkan.</div>`;}
+["compareCbm","lclRate","lclFixed","fclCost"].forEach(id=>$(id).oninput=compare);
+function costs(){let ids=["ocean","originCost","destCost","clearance","trucking","otherCost","taxCost"],labels=["Ocean Freight","Origin Charges","Destination Charges","Customs Clearance","Trucking","Biaya lainnya","Bea masuk dan pajak"];let vals=ids.map(num),total=vals.reduce((a,b)=>a+b,0),m=Math.min(99,Math.max(0,num("margin")))/100,sell=total/(1-m);return {ids,labels,vals,total,margin:m,sell,profit:sell-total};}
+function renderCost(){let x=costs();$("costResult").innerHTML=`<div class="grid"><div><label>Total biaya input</label><b>${money(x.total)}</b></div><div><label>Harga jual indikatif</label><b>${money(x.sell)}</b></div><div><label>Estimasi laba kotor</label><b>${money(x.profit)}</b></div><div><label>Margin target</label><b>${(x.margin*100).toFixed(1)}%</b></div></div><p class="muted">Rumus harga jual = biaya ÷ (1 − margin). Ini berbeda dari sekadar menambahkan persentase markup.</p>`;}
+["ocean","originCost","destCost","clearance","trucking","otherCost","taxCost","margin"].forEach(id=>$(id).oninput=()=>{renderCost();makeQuote()});
+function makeQuote(){let x=costs();$("qOutNum").textContent=$("qNumber").value;$("qOutCustomer").textContent=$("qCustomer").value;$("qOutRoute").textContent=$("qRoute").value;$("qOutValid").textContent=dateFmt($("qValid").value);$("qOutItems").innerHTML=`<table><thead><tr><th>Komponen</th><th>Estimasi</th></tr></thead><tbody>${x.labels.map((l,i)=>`<tr><td>${l}</td><td>${money(x.vals[i])}</td></tr>`).join("")}<tr><td><b>Harga penawaran indikatif</b></td><td><b>${money(x.sell)}</b></td></tr></tbody></table>`;$("qOutTotal").textContent="Total indikatif: "+money(x.sell);}
+$("makeQuote").onclick=makeQuote;
+$("copyQuote").onclick=()=>{let x=costs();let s=`QUOTATION SIMULASI\nNo: ${$("qNumber").value}\nCustomer: ${$("qCustomer").value}\nRute: ${$("qRoute").value}\nBerlaku: ${dateFmt($("qValid").value)}\n${x.labels.map((l,i)=>l+": "+money(x.vals[i])).join("\n")}\nHarga penawaran indikatif: ${money(x.sell)}\nBukan penawaran resmi.`;navigator.clipboard?.writeText(s).then(()=>alert("Ringkasan disalin."),()=>alert("Clipboard tidak tersedia di browser ini."));};
+function renderReports(){let active=shipments.filter(s=>s.status!=="Delivered").length;$("reportKpis").innerHTML=[["Shipment",shipments.length],["Dalam proses",active],["Delivered",shipments.length-active],["CRM",crm.length]].map(x=>`<div class="kpi"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");$("statusReport").innerHTML=STATUSES.map(s=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><span>${s}</span><b>${shipments.filter(x=>x.status===s).length}</b></div>`).join("");}
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify({shipments,crm,exportedAt:new Date().toISOString(),type:"fictional-demo"},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="a3l-prototype-backup.json";a.click();URL.revokeObjectURL(a.href);};
+$("importFile").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||!Array.isArray(d.shipments)||!Array.isArray(d.crm)||!d.shipments.every(s=>s&&typeof s.resi==="string"&&typeof s.customer==="string"&&typeof s.status==="string"&&Array.isArray(s.history))||!d.crm.every(c=>c&&typeof c.company==="string"))throw Error();shipments=d.shipments;crm=d.crm;save();renderDashboard();renderAdmin();renderCrm();renderReports();alert("Backup berhasil dimuat.");}catch(err){alert("File backup tidak valid.");}};r.readAsText(f);};
+$("resetAll").onclick=()=>{if(confirm("Kembalikan seluruh data ke contoh awal? Data lokal saat ini akan diganti.")){shipments=demo.map(x=>({...x,history:x.history.map(y=>[...y])}));crm=demoCrm.map(x=>({...x}));save();renderDashboard();renderAdmin();renderCrm();renderReports();alert("Data contoh dipulihkan.");}};
+load();renderDashboard();renderAdmin();renderCrm();renderReports();calcCbm();compare();renderCost();makeQuote();
+</script>
+
+<script>
+(() => {
+  let installPrompt = null;
+  const card = document.getElementById("installCard");
+  const installBtn = document.getElementById("installBtn");
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    if (card) card.style.display = "block";
+  });
+
+  installBtn?.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    if (card) card.style.display = "none";
+  });
+
+  window.addEventListener("appinstalled", () => {
+    if (card) card.style.display = "none";
+  });
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+        console.warn("Service worker gagal didaftarkan:", error);
+      });
+    });
+  }
+})();
+</script>
+
+</body></html>
